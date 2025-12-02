@@ -1,0 +1,151 @@
+<?php
+
+if (!defined('BASEPATH'))
+    exit('No direct script access allowed');
+
+class Detail_jurnal extends CI_Controller
+{
+    function __construct()
+    {
+        parent::__construct();
+        //is_login();
+        $this->load->model('Detail_jurnal_model');
+        $this->load->library('form_validation');        
+	$this->load->library('datatables');
+    }
+
+    public function index()
+    {
+        $this->template->load('template','detail_jurnal/detail_jurnal_list');
+    } 
+    
+    public function json() {
+        header('Content-Type: application/json');
+        echo $this->Detail_jurnal_model->json();
+    }
+
+    public function read($id) 
+    {
+        $row = $this->Detail_jurnal_model->get_by_id($id);
+        if ($row) {
+            $data = array(
+		'id_detail_jurnal' => $row->id_detail_jurnal,
+		'id_jurnal' => $row->id_jurnal,
+		'id_akun' => $row->id_akun,
+		'debit' => $row->debit,
+		'kredit' => $row->kredit,
+	    );
+            $this->template->load('template','detail_jurnal/detail_jurnal_read', $data);
+        } else {
+            $this->session->set_flashdata('message', 'Record Not Found');
+            redirect(site_url('detail_jurnal'));
+        }
+    }
+
+    public function create() 
+    {
+        $data = array(
+            'button' => 'Create',
+            'action' => site_url('detail_jurnal/create_action'),
+	    'id_detail_jurnal' => set_value('id_detail_jurnal'),
+	    'id_jurnal' => set_value('id_jurnal'),
+	    'id_akun' => set_value('id_akun'),
+	    'debit' => set_value('debit'),
+	    'kredit' => set_value('kredit'),
+	);
+        $this->template->load('template','detail_jurnal/detail_jurnal_form', $data);
+    }
+    
+    public function create_action() 
+    {
+        $this->_rules();
+
+        if ($this->form_validation->run() == FALSE) {
+            $this->create();
+        } else {
+            $data = array(
+		'id_jurnal' => $this->input->post('id_jurnal',TRUE),
+		'id_akun' => $this->input->post('id_akun',TRUE),
+		'debit' => $this->input->post('debit',TRUE),
+		'kredit' => $this->input->post('kredit',TRUE),
+	    );
+
+            $this->Detail_jurnal_model->insert($data);
+            $this->session->set_flashdata('message', 'Create Record Success 2');
+            redirect(site_url('detail_jurnal'));
+        }
+    }
+    
+    public function update($id) 
+    {
+        $row = $this->Detail_jurnal_model->get_by_id($id);
+
+        if ($row) {
+            $data = array(
+                'button' => 'Update',
+                'action' => site_url('detail_jurnal/update_action'),
+		'id_detail_jurnal' => set_value('id_detail_jurnal', $row->id_detail_jurnal),
+		'id_jurnal' => set_value('id_jurnal', $row->id_jurnal),
+		'id_akun' => set_value('id_akun', $row->id_akun),
+		'debit' => set_value('debit', $row->debit),
+		'kredit' => set_value('kredit', $row->kredit),
+	    );
+            $this->template->load('template','detail_jurnal/detail_jurnal_form', $data);
+        } else {
+            $this->session->set_flashdata('message', 'Record Not Found');
+            redirect(site_url('detail_jurnal'));
+        }
+    }
+    
+    public function update_action() 
+    {
+        $this->_rules();
+
+        if ($this->form_validation->run() == FALSE) {
+            $this->update($this->input->post('id_detail_jurnal', TRUE));
+        } else {
+            $data = array(
+		'id_jurnal' => $this->input->post('id_jurnal',TRUE),
+		'id_akun' => $this->input->post('id_akun',TRUE),
+		'debit' => $this->input->post('debit',TRUE),
+		'kredit' => $this->input->post('kredit',TRUE),
+	    );
+
+            $this->Detail_jurnal_model->update($this->input->post('id_detail_jurnal', TRUE), $data);
+            $this->session->set_flashdata('message', 'Update Record Success');
+            redirect(site_url('detail_jurnal'));
+        }
+    }
+    
+    public function delete($id) 
+    {
+        $row = $this->Detail_jurnal_model->get_by_id($id);
+
+        if ($row) {
+            $this->Detail_jurnal_model->delete($id);
+            $this->session->set_flashdata('message', 'Delete Record Success');
+            redirect(site_url('detail_jurnal'));
+        } else {
+            $this->session->set_flashdata('message', 'Record Not Found');
+            redirect(site_url('detail_jurnal'));
+        }
+    }
+
+    public function _rules() 
+    {
+	$this->form_validation->set_rules('id_jurnal', 'id jurnal', 'trim|required');
+	$this->form_validation->set_rules('id_akun', 'id akun', 'trim|required');
+	$this->form_validation->set_rules('debit', 'debit', 'trim|required|numeric');
+	$this->form_validation->set_rules('kredit', 'kredit', 'trim|required|numeric');
+
+	$this->form_validation->set_rules('id_detail_jurnal', 'id_detail_jurnal', 'trim');
+	$this->form_validation->set_error_delimiters('<span class="text-danger">', '</span>');
+    }
+
+}
+
+/* End of file Detail_jurnal.php */
+/* Location: ./application/controllers/Detail_jurnal.php */
+/* Please DO NOT modify this information : */
+/* Generated by Harviacode Codeigniter CRUD Generator 2023-08-08 02:12:31 */
+/* http://harviacode.com */
